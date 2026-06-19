@@ -9,10 +9,10 @@ export default function FloatingCart({ onOpen }) {
   if (totalItems === 0) return null;
 
   return (
-    <div className="fixed inset-x-0 bottom-0 z-40 px-4 pb-4">
+    <div className="fixed inset-x-0 bottom-0 z-40 px-4 pb-4 sm:px-6">
       <button
         onClick={onOpen}
-        className="animate-pop mx-auto flex w-full max-w-2xl items-center justify-between rounded-2xl bg-brand-red px-5 py-3.5 text-white shadow-cart transition hover:bg-brand-redDark active:scale-[0.99]"
+        className="animate-pop mx-auto flex w-full max-w-3xl items-center justify-between rounded-2xl bg-brand-red px-5 py-3.5 text-white shadow-cart ring-1 ring-white/10 transition hover:bg-brand-redDark active:scale-[0.99]"
       >
         <span className="flex items-center gap-3">
           <span className="relative grid h-9 w-9 place-items-center rounded-xl bg-white/15">

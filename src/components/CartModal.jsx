@@ -1,39 +1,80 @@
-import { Minus, Plus, Trash2, X } from "lucide-react";
+import { useEffect, useState } from "react";
+import { Bike, Minus, Plus, ShoppingBag, Store, Trash2, X } from "lucide-react";
 import { useCart } from "../context/CartContext";
 import { RESTAURANT } from "../data/config";
 
-// Order summary modal. Lets the user tweak quantities, then hands the order off
-// to WhatsApp — no payment gateway, just a pre-filled message to the kitchen.
+const DETAILS_KEY = "bb-pizza-details";
+
+const loadDetails = () => {
+  try {
+    return JSON.parse(localStorage.getItem(DETAILS_KEY)) || {};
+  } catch {
+    return {};
+  }
+};
+
+// Order summary modal. Collects a few delivery details, then hands the order
+// off to WhatsApp — no payment gateway, just a pre-filled message to the kitchen.
 export default function CartModal({ open, onClose }) {
   const { lines, totalItems, totalPrice, addItem, decrementItem, removeItem } =
     useCart();
 
+  const saved = loadDetails();
+  const [orderType, setOrderType] = useState(saved.orderType || "delivery");
+  const [name, setName] = useState(saved.name || "");
+  const [address, setAddress] = useState(saved.address || "");
+  const [addressError, setAddressError] = useState(false);
+
+  // Remember the customer's details between visits.
+  useEffect(() => {
+    try {
+      localStorage.setItem(
+        DETAILS_KEY,
+        JSON.stringify({ orderType, name, address })
+      );
+    } catch {
+      /* ignore */
+    }
+  }, [orderType, name, address]);
+
   if (!open) return null;
 
+  const isDelivery = orderType === "delivery";
+
   // --- Build the WhatsApp deep link ----------------------------------------
-  // We compose a human-readable message, then URL-encode it so special
-  // characters (&, newlines, ₹) survive. encodeURIComponent turns "&" -> %26,
-  // "\n" -> %0A, ":" -> %3A, etc. — exactly the format WhatsApp expects.
+  // Compose a human-readable message, then URL-encode it so special characters
+  // (&, newlines, ₹) survive. encodeURIComponent turns "&" -> %26, "\n" -> %0A.
   const sendViaWhatsApp = () => {
+    if (isDelivery && !address.trim()) {
+      setAddressError(true);
+      return;
+    }
+
     const itemList = lines
-      .map(
-        (l) =>
-          `${l.qty}x ${l.item.name} - ${RESTAURANT.currency}${
-            l.item.price * l.qty
-          }`
-      )
+      .map((l) => {
+        const unit = l.size?.price ?? l.item.price;
+        const sizeLabel = l.size ? ` (${l.size.label})` : "";
+        return `• ${l.qty}x ${l.item.name}${sizeLabel} — ${RESTAURANT.currency}${
+          unit * l.qty
+        }`;
+      })
       .join("\n");
 
-    const message =
-      `Hello ${RESTAURANT.name}! I would like to order:\n` +
-      `${itemList}\n\n` +
-      `Total: ${RESTAURANT.currency}${totalPrice}\n\n` +
-      `Please confirm my order.`;
+    const lines2 = [
+      `Hello ${RESTAURANT.name}! I'd like to place an order:`,
+      "",
+      itemList,
+      "",
+      `Subtotal: ${RESTAURANT.currency}${totalPrice}`,
+      `Order type: ${isDelivery ? "Home Delivery (Free)" : "Pickup / Takeaway"}`,
+    ];
+    if (name.trim()) lines2.push(`Name: ${name.trim()}`);
+    if (isDelivery && address.trim()) lines2.push(`Address: ${address.trim()}`);
+    lines2.push("", "Please confirm my order. 🍕");
 
     const url = `https://wa.me/${RESTAURANT.whatsappNumber}?text=${encodeURIComponent(
-      message
+      lines2.join("\n")
     )}`;
-
     window.open(url, "_blank");
   };
 
@@ -51,14 +92,19 @@ export default function CartModal({ open, onClose }) {
       />
 
       {/* Sheet / modal */}
-      <div className="animate-pop relative flex max-h-[85vh] w-full max-w-2xl flex-col rounded-t-3xl bg-white shadow-cart sm:rounded-3xl">
+      <div className="animate-pop relative flex max-h-[88vh] w-full max-w-3xl flex-col rounded-t-3xl bg-white shadow-cart sm:rounded-3xl">
         {/* Header */}
         <div className="flex items-center justify-between border-b border-black/5 px-5 py-4">
-          <div>
-            <h2 className="text-lg font-extrabold">Your Order</h2>
-            <p className="text-sm text-ink/50">
-              {totalItems} item{totalItems !== 1 ? "s" : ""}
-            </p>
+          <div className="flex items-center gap-3">
+            <span className="grid h-10 w-10 place-items-center rounded-xl bg-brand-red text-white">
+              <ShoppingBag className="h-5 w-5" />
+            </span>
+            <div>
+              <h2 className="text-lg font-extrabold">Your Order</h2>
+              <p className="text-sm text-muted">
+                {totalItems} item{totalItems !== 1 ? "s" : ""}
+              </p>
+            </div>
           </div>
           <button
             onClick={onClose}
@@ -69,58 +115,133 @@ export default function CartModal({ open, onClose }) {
           </button>
         </div>
 
-        {/* Line items (scrollable) */}
+        {/* Scrollable body */}
         <div className="flex-1 overflow-y-auto px-5 py-3">
           {lines.length === 0 ? (
-            <p className="py-10 text-center text-ink/50">Your cart is empty.</p>
+            <div className="py-12 text-center">
+              <ShoppingBag className="mx-auto h-10 w-10 text-brand-red/30" />
+              <p className="mt-3 font-bold">Your cart is empty</p>
+              <p className="mt-1 text-sm text-muted">
+                Add a few dishes to get started.
+              </p>
+            </div>
           ) : (
-            <ul className="divide-y divide-black/5">
-              {lines.map(({ item, qty }) => (
-                <li key={item.id} className="flex items-center gap-3 py-3">
-                  <div className="min-w-0 flex-1">
-                    <p className="truncate font-semibold">{item.name}</p>
-                    <p className="text-sm text-ink/50">
-                      {RESTAURANT.currency}
-                      {item.price} each
+            <>
+              <ul className="divide-y divide-black/5">
+                {lines.map(({ lineId, item, size, qty }) => {
+                  const unit = size?.price ?? item.price;
+                  return (
+                    <li key={lineId} className="flex items-center gap-3 py-3">
+                      <div className="min-w-0 flex-1">
+                        <p className="truncate font-semibold">
+                          {item.name}
+                          {size && (
+                            <span className="ml-1.5 rounded bg-brand-cream px-1.5 py-0.5 text-xs font-semibold text-brand-redDark">
+                              {size.label}
+                            </span>
+                          )}
+                        </p>
+                        <p className="text-sm text-muted">
+                          {RESTAURANT.currency}
+                          {unit} each
+                        </p>
+                      </div>
+
+                      <div className="inline-flex items-center gap-2 rounded-full bg-brand-cream p-1">
+                        <button
+                          onClick={() => decrementItem(lineId)}
+                          aria-label={`Remove one ${item.name}`}
+                          className="grid h-7 w-7 place-items-center rounded-full bg-white text-brand-red shadow-sm active:scale-90"
+                        >
+                          <Minus className="h-4 w-4" />
+                        </button>
+                        <span className="w-4 text-center text-sm font-bold">
+                          {qty}
+                        </span>
+                        <button
+                          onClick={() => addItem(item, size)}
+                          aria-label={`Add one more ${item.name}`}
+                          className="grid h-7 w-7 place-items-center rounded-full bg-brand-red text-white shadow-sm active:scale-90"
+                        >
+                          <Plus className="h-4 w-4" />
+                        </button>
+                      </div>
+
+                      <span className="w-16 text-right font-bold">
+                        {RESTAURANT.currency}
+                        {unit * qty}
+                      </span>
+
+                      <button
+                        onClick={() => removeItem(lineId)}
+                        aria-label={`Remove ${item.name} from order`}
+                        className="grid h-8 w-8 place-items-center rounded-full text-ink/40 transition hover:bg-red-50 hover:text-brand-red"
+                      >
+                        <Trash2 className="h-4 w-4" />
+                      </button>
+                    </li>
+                  );
+                })}
+              </ul>
+
+              {/* Customer details */}
+              <div className="mt-4 rounded-2xl bg-brand-cream/60 p-4">
+                <p className="mb-2.5 text-sm font-bold text-ink">
+                  Order details
+                </p>
+
+                {/* Order type toggle */}
+                <div className="grid grid-cols-2 gap-2">
+                  <TypeButton
+                    active={isDelivery}
+                    onClick={() => setOrderType("delivery")}
+                    icon={<Bike className="h-4 w-4" />}
+                    label="Delivery"
+                  />
+                  <TypeButton
+                    active={!isDelivery}
+                    onClick={() => setOrderType("pickup")}
+                    icon={<Store className="h-4 w-4" />}
+                    label="Pickup"
+                  />
+                </div>
+
+                <input
+                  type="text"
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  placeholder="Your name"
+                  className="mt-3 w-full rounded-xl border border-black/10 bg-white px-3.5 py-2.5 text-sm outline-none transition focus:border-brand-red/50 focus:ring-2 focus:ring-brand-red/15"
+                />
+
+                {isDelivery && (
+                  <>
+                    <textarea
+                      value={address}
+                      onChange={(e) => {
+                        setAddress(e.target.value);
+                        if (e.target.value.trim()) setAddressError(false);
+                      }}
+                      placeholder="Delivery address (house no., landmark, area)"
+                      rows={2}
+                      className={`mt-2 w-full resize-none rounded-xl border bg-white px-3.5 py-2.5 text-sm outline-none transition focus:ring-2 ${
+                        addressError
+                          ? "border-brand-red ring-brand-red/20"
+                          : "border-black/10 focus:border-brand-red/50 focus:ring-brand-red/15"
+                      }`}
+                    />
+                    {addressError && (
+                      <p className="mt-1 text-xs font-semibold text-brand-red">
+                        Please add a delivery address.
+                      </p>
+                    )}
+                    <p className="mt-1.5 text-xs text-veg">
+                      🚚 Free home delivery on this order.
                     </p>
-                  </div>
-
-                  {/* qty stepper */}
-                  <div className="inline-flex items-center gap-2 rounded-full bg-brand-cream p-1">
-                    <button
-                      onClick={() => decrementItem(item.id)}
-                      aria-label={`Remove one ${item.name}`}
-                      className="grid h-7 w-7 place-items-center rounded-full bg-white text-brand-red shadow-sm active:scale-90"
-                    >
-                      <Minus className="h-4 w-4" />
-                    </button>
-                    <span className="w-4 text-center text-sm font-bold">
-                      {qty}
-                    </span>
-                    <button
-                      onClick={() => addItem(item)}
-                      aria-label={`Add one more ${item.name}`}
-                      className="grid h-7 w-7 place-items-center rounded-full bg-brand-red text-white shadow-sm active:scale-90"
-                    >
-                      <Plus className="h-4 w-4" />
-                    </button>
-                  </div>
-
-                  <span className="w-16 text-right font-bold">
-                    {RESTAURANT.currency}
-                    {item.price * qty}
-                  </span>
-
-                  <button
-                    onClick={() => removeItem(item.id)}
-                    aria-label={`Remove ${item.name} from order`}
-                    className="grid h-8 w-8 place-items-center rounded-full text-ink/40 transition hover:bg-red-50 hover:text-brand-red"
-                  >
-                    <Trash2 className="h-4 w-4" />
-                  </button>
-                </li>
-              ))}
-            </ul>
+                  </>
+                )}
+              </div>
+            </>
           )}
         </div>
 
@@ -139,7 +260,6 @@ export default function CartModal({ open, onClose }) {
               onClick={sendViaWhatsApp}
               className="flex w-full items-center justify-center gap-2 rounded-2xl bg-[#25D366] px-5 py-3.5 font-bold text-white shadow-soft transition hover:brightness-95 active:scale-[0.99]"
             >
-              {/* Inline WhatsApp glyph (Lucide has no brand icon) */}
               <svg
                 viewBox="0 0 24 24"
                 className="h-5 w-5 fill-current"
@@ -149,12 +269,28 @@ export default function CartModal({ open, onClose }) {
               </svg>
               Send Order via WhatsApp
             </button>
-            <p className="mt-2 text-center text-xs text-ink/40">
+            <p className="mt-2 text-center text-xs text-muted">
               Opens WhatsApp with your order pre-filled — confirm to place it.
             </p>
           </div>
         )}
       </div>
     </div>
+  );
+}
+
+function TypeButton({ active, onClick, icon, label }) {
+  return (
+    <button
+      onClick={onClick}
+      className={`inline-flex items-center justify-center gap-2 rounded-xl border py-2.5 text-sm font-bold transition ${
+        active
+          ? "border-brand-red bg-brand-red text-white shadow-sm"
+          : "border-black/10 bg-white text-ink/70 hover:border-brand-red/40"
+      }`}
+    >
+      {icon}
+      {label}
+    </button>
   );
 }

@@ -2,13 +2,107 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
-    <meta name="theme-color" content="#B91C1C" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#C8102E" />
+
+    <!-- Primary SEO -->
+    <title>B&B Pizza Badhra | Order Fresh, Hot & 100% Veg Pizza on WhatsApp</title>
     <meta
       name="description"
-      content="B&B Pizza — Badhra's favorite pizza, delivered straight to your WhatsApp. Order pizzas, sides & beverages."
+      content="B&B Pizza — Badhra's favourite 100% pure-veg pizzeria. Hand-tossed pizzas, burgers, pasta, garlic bread, shakes & more. Order in seconds straight to our WhatsApp. Free delivery on orders above ₹199."
     />
-    <title>B&B Pizza | Order Fresh, Hot & Fast</title>
+    <meta
+      name="keywords"
+      content="B&B Pizza, pizza Badhra, veg pizza, pizza delivery Badhra, order pizza WhatsApp, burgers, pasta, milkshakes, Loharu Road"
+    />
+    <meta name="author" content="B&B Pizza" />
+    <link rel="canonical" href="https://bb-pizza.vercel.app/" />
+
+    <!-- Favicon: inline SVG pizza slice -->
+    <link
+      rel="icon"
+      href='data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="7" fill="%23C8102E"/><path d="M16 6 L26 24 H6 Z" fill="%23FBBF24"/><circle cx="16" cy="14" r="1.6" fill="%23C8102E"/><circle cx="12.5" cy="19" r="1.6" fill="%23C8102E"/><circle cx="19.5" cy="19" r="1.6" fill="%238E0B20"/></svg>'
+    />
+
+    <!-- Open Graph / social sharing -->
+    <meta property="og:type" content="restaurant" />
+    <meta property="og:site_name" content="B&B Pizza" />
+    <meta
+      property="og:title"
+      content="B&B Pizza Badhra | Fresh, Hot & 100% Veg"
+    />
+    <meta
+      property="og:description"
+      content="Hand-tossed pizzas, burgers, pasta & shakes — 100% pure veg, made to order in Badhra. Order on WhatsApp in seconds."
+    />
+    <meta property="og:locale" content="en_IN" />
+    <meta property="og:url" content="https://bb-pizza.vercel.app/" />
+    <meta
+      property="og:image"
+      content="https://images.unsplash.com/photo-1513104890138-7c749659a591?auto=format&fit=crop&w=1200&h=630&q=80"
+    />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="B&B Pizza Badhra | Fresh, Hot & 100% Veg" />
+    <meta
+      name="twitter:description"
+      content="Order hand-tossed veg pizzas, burgers & shakes straight to our WhatsApp. Free delivery above ₹199."
+    />
+    <meta
+      name="twitter:image"
+      content="https://images.unsplash.com/photo-1513104890138-7c749659a591?auto=format&fit=crop&w=1200&h=630&q=80"
+    />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="preconnect" href="https://images.unsplash.com" />
+
+    <!-- Structured data: LocalBusiness / Restaurant -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "Restaurant",
+        "name": "B&B Pizza",
+        "image": "https://images.unsplash.com/photo-1513104890138-7c749659a591?auto=format&fit=crop&w=1200&q=80",
+        "description": "Badhra's favourite 100% pure-veg pizzeria — hand-tossed pizzas, burgers, pasta, garlic bread & shakes, made to order. Order on WhatsApp.",
+        "servesCuisine": ["Pizza", "Italian", "Fast Food", "Beverages"],
+        "priceRange": "₹₹",
+        "telephone": "+918684039053",
+        "url": "https://bb-pizza.vercel.app/",
+        "address": {
+          "@type": "PostalAddress",
+          "streetAddress": "Loharu Road",
+          "addressLocality": "Badhra",
+          "addressRegion": "Haryana",
+          "postalCode": "127308",
+          "addressCountry": "IN"
+        },
+        "geo": {
+          "@type": "GeoCoordinates",
+          "latitude": 28.5485,
+          "longitude": 75.9897
+        },
+        "openingHoursSpecification": [
+          {
+            "@type": "OpeningHoursSpecification",
+            "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"],
+            "opens": "11:00",
+            "closes": "23:00"
+          },
+          {
+            "@type": "OpeningHoursSpecification",
+            "dayOfWeek": ["Saturday", "Sunday"],
+            "opens": "11:00",
+            "closes": "23:30"
+          }
+        ],
+        "aggregateRating": {
+          "@type": "AggregateRating",
+          "ratingValue": "4.8",
+          "reviewCount": "640"
+        },
+        "acceptsReservations": "False"
+      }
+    </script>
   </head>
   <body>
     <div id="root"></div>

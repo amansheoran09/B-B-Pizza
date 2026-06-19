@@ -1,8 +1,19 @@
 # B&B Pizza 🍕
 
-A single-page, mobile-first ordering site for **B&B Pizza** (Badhra). Customers
-browse a digital menu, build a cart in local state, and send the order straight
-to the restaurant's **WhatsApp** — no payment gateway, no backend required.
+A polished, single-page, mobile-first ordering site for **B&B Pizza** (Badhra).
+Customers browse a searchable digital menu, build a cart (saved in
+`localStorage`), and send the order straight to the restaurant's **WhatsApp** —
+no payment gateway, no backend required.
+
+## Highlights
+
+- **Cinematic hero** with rating, trust badges and dual CTAs (Order / Call)
+- **Sticky category nav** with live menu **search** + scroll-spy (16 categories)
+- **Rich menu cards** — pure-veg mark, bestseller badges, spicy indicators, sizes
+- **Smart WhatsApp checkout** — collects name + delivery/pickup + address
+- **Sections**: Why Us, About, Reviews, Visit (hours + live "Open now" + map card), FAQ
+- **SEO-ready**: meta + Open Graph + Twitter cards + JSON-LD `Restaurant` schema
+- **Persistent cart**, scroll-reveal animations, back-to-top, SVG favicon
 
 ## Tech Stack
 
@@ -41,18 +52,28 @@ Node.js backend without touching any UI components.
 ```
 src/
 ├─ components/
-│  ├─ Header.jsx        # sticky nav + "View Menu" anchor
-│  ├─ Hero.jsx          # headline + "Order Now" CTA
-│  ├─ MenuSection.jsx   # one category group
-│  ├─ MenuItem.jsx      # item card + Add / qty stepper
-│  ├─ FloatingCart.jsx  # bottom "View Order" bar
-│  ├─ CartModal.jsx     # order summary + WhatsApp deep link
-│  └─ Footer.jsx
+│  ├─ AnnouncementBar.jsx # scrolling offers strip
+│  ├─ Header.jsx          # sticky nav + Call to Order
+│  ├─ Hero.jsx            # photo hero, trust badges, CTAs
+│  ├─ Features.jsx        # "Why B&B Pizza" strip
+│  ├─ Menu.jsx            # search + scroll-spy controller
+│  ├─ CategoryNav.jsx     # sticky search + category pills
+│  ├─ MenuSection.jsx     # one category group
+│  ├─ MenuItem.jsx        # card: veg mark, bestseller, sizes
+│  ├─ About.jsx           # brand story + stats
+│  ├─ Reviews.jsx         # customer testimonials
+│  ├─ Visit.jsx           # hours, "Open now", location card
+│  ├─ FAQ.jsx             # accordion
+│  ├─ FloatingCart.jsx    # bottom "View Order" bar
+│  ├─ CartModal.jsx       # order details + WhatsApp deep link
+│  ├─ Footer.jsx          # CTA band, links, socials
+│  ├─ ScrollToTop.jsx     # back-to-top button
+│  └─ Reveal.jsx          # scroll-reveal wrapper
 ├─ context/
-│  └─ CartContext.jsx   # cart state (reducer + hook)
+│  └─ CartContext.jsx     # cart state (reducer + localStorage)
 ├─ data/
-│  ├─ config.js         # restaurant + WhatsApp config
-│  └─ menu.js           # dummy menu data
+│  ├─ config.js           # restaurant, hours, reviews, FAQ
+│  └─ menu.js             # menu data (bestseller/spicy flags)
 ├─ App.jsx
 └─ main.jsx
 ```
